@@ -11,5 +11,18 @@
     "model_params": 34346,
     "timestamp": "2026-01-15T16:53:41.757649",
     "score": 51.22
+  },
+  {
+    "student_name": "Chuchu",
+    "team_name": "Team chuchus",
+    "val_accuracy": 0.4718,
+    "val_loss": 1.4672,
+    "val_top3_accuracy": 0.8185,
+    "train_accuracy": 0.5376,
+    "train_loss": 1.2927,
+    "epochs_trained": 3,
+    "model_params": 34346,
+    "timestamp": "2026-01-15T23:08:57.018310",
+    "score": 47.18
   }
 ]
