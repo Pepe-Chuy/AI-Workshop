@@ -1,0 +1,15 @@
+[
+  {
+    "student_name": "Pepe",
+    "team_name": "Team pepe",
+    "val_accuracy": 0.5122,
+    "val_loss": 1.3652,
+    "val_top3_accuracy": 0.8148,
+    "train_accuracy": 0.5282,
+    "train_loss": 1.3178,
+    "epochs_trained": 3,
+    "model_params": 34346,
+    "timestamp": "2026-01-15T16:53:41.757649",
+    "score": 51.22
+  }
+]

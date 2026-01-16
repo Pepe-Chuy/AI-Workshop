@@ -1,0 +1,12 @@
+streamlit
+tensorflow-cpu
+numpy
+Pillow
+opencv-python
+scikit-learn
+matplotlib
+seaborn
+flask
+flask-cors
+requests
+pandas

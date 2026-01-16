@@ -4,12 +4,19 @@ import numpy as np
 from PIL import Image
 import cv2
 import os
+import sys
+import pandas as pd
+
+sys.path.append('..')
+from leaderboard_backend import LeaderboardBackend
 
 # CIFAR-10 class names
 CIFAR10_CLASSES = [
     'airplane', 'automobile', 'bird', 'cat', 'deer',
     'dog', 'frog', 'horse', 'ship', 'truck'
 ]
+
+
 
 # Custom CSS for dark theme
 def load_custom_css():
@@ -228,17 +235,94 @@ def display_prediction_results(predicted_class, confidence, all_predictions):
         </div>
         """, unsafe_allow_html=True)
 
-def main():
-    st.set_page_config(
-        page_title="CIFAR-10 Image Classifier",
-        page_icon="🖼️",
-        layout="wide",
-        initial_sidebar_state="expanded"
-    )
+def show_leaderboard_page():
+    """Display the competition leaderboard"""
+    st.title("🏆 Competition Leaderboard")
+    st.markdown("### See who has the best CIFAR-10 model!")
     
-    # Load custom CSS for dark theme
-    load_custom_css()
+    # Initialize leaderboard
+    leaderboard = LeaderboardBackend(data_file='../leaderboard_data.json')
     
+    # Get leaderboard data
+    leaderboard_data = leaderboard.get_leaderboard()
+    
+    if not leaderboard_data:
+        st.info("🎯 No submissions yet! Be the first to submit your model results!")
+        st.markdown("""
+        <div class="prediction-card">
+            <h3>How to Submit:</h3>
+            <ol>
+                <li>Train your model in the Jupyter notebook</li>
+                <li>Run the submission cell at the end</li>
+                <li>Your results will appear here!</li>
+            </ol>
+        </div>
+        """, unsafe_allow_html=True)
+        return
+    
+    # Display top 3 with medals
+    st.markdown("### 🥇 Top 3 Champions")
+    
+    top_3 = leaderboard_data[:3]
+    medals = ["🥇", "🥈", "🥉"]
+    medal_colors = ["medal-gold", "medal-silver", "medal-bronze"]
+    
+    for i, entry in enumerate(top_3):
+        st.markdown(f"""
+        <div class="prediction-item {medal_colors[i]}">
+            <h3>{medals[i]} Rank #{entry['rank']}: {entry['student_name']} ({entry['team_name']})</h3>
+            <p><strong>Score:</strong> {entry['score']:.2f}% | 
+               <strong>Val Accuracy:</strong> {entry['val_accuracy']:.2%} | 
+               <strong>Top-3 Accuracy:</strong> {entry['val_top3_accuracy']:.2%}</p>
+            <p><strong>Model Params:</strong> {entry['model_params']:,} | 
+               <strong>Epochs:</strong> {entry['epochs_trained']}</p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    st.markdown("### 📊 Full Leaderboard")
+    
+    # Create DataFrame for full leaderboard
+    df_data = []
+    for entry in leaderboard_data:
+        df_data.append({
+            'Rank': entry['rank'],
+            'Student': entry['student_name'],
+            'Team': entry['team_name'],
+            'Score': f"{entry['score']:.2f}%",
+            'Val Accuracy': f"{entry['val_accuracy']:.2%}",
+            'Val Loss': f"{entry['val_loss']:.4f}",
+            'Top-3 Acc': f"{entry['val_top3_accuracy']:.2%}",
+            'Params': f"{entry['model_params']:,}",
+            'Epochs': entry['epochs_trained']
+        })
+    
+    df = pd.DataFrame(df_data)
+    st.dataframe(df, use_container_width=True, height=400)
+    
+    # Statistics
+    st.markdown("---")
+    st.markdown("### 📈 Competition Statistics")
+    
+    col1, col2, col3, col4 = st.columns(4)
+    
+    with col1:
+        st.metric("Total Submissions", len(leaderboard_data))
+    
+    with col2:
+        avg_score = sum(e['score'] for e in leaderboard_data) / len(leaderboard_data)
+        st.metric("Average Score", f"{avg_score:.2f}%")
+    
+    with col3:
+        best_score = leaderboard_data[0]['score']
+        st.metric("Best Score", f"{best_score:.2f}%")
+    
+    with col4:
+        total_teams = len(set(e['team_name'] for e in leaderboard_data))
+        st.metric("Teams Competing", total_teams)
+
+def show_classifier_page():
+    """Display the image classifier page"""
     st.title("🖼️ CIFAR-10 Image Classifier")
     st.markdown("Upload an image to classify it into one of the 10 CIFAR-10 categories!")
     
@@ -348,6 +432,45 @@ def main():
                 Model information not available
             </div>
             """, unsafe_allow_html=True)
+
+def main():
+    st.set_page_config(
+        page_title="CIFAR-10 AI Workshop",
+        page_icon="🖼️",
+        layout="wide",
+        initial_sidebar_state="expanded"
+    )
+    
+    # Load custom CSS for dark theme
+    load_custom_css()
+    
+    # Sidebar navigation
+    with st.sidebar:
+        st.title("🎓 AI Workshop")
+        st.markdown("---")
+        page = st.radio(
+            "Navigate to:",
+            ["🖼️ Image Classifier", "🏆 Competition Leaderboard"],
+            label_visibility="collapsed"
+        )
+        st.markdown("---")
+        st.markdown("""
+        <div class="prediction-card">
+            <h4>About This Workshop</h4>
+            <p>Learn to build and train neural networks with CIFAR-10!</p>
+            <ul>
+                <li>Train your model in Jupyter</li>
+                <li>Submit to the leaderboard</li>
+                <li>Compete for prizes!</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    # Display selected page
+    if page == "🖼️ Image Classifier":
+        show_classifier_page()
+    elif page == "🏆 Competition Leaderboard":
+        show_leaderboard_page()
 
 if __name__ == "__main__":
     main()
